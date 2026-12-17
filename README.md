@@ -51,3 +51,9 @@ https://dawson-schedule-builder.pages.dev/
     ```
 
 5. Important: Open the page using `localhost`, not `127.0.0.1`, otherwise reCAPTCHA won't work properly!
+
+# Setting up Cloudflare
+1. In the **Cloudflare Dashboard** (**Settings** > **Build** > **Build configuration**), set **Build command** to a non-empty command such as `true` and **Build output directory** to `public`.
+   - **Caveat:** Cloudflare Pages skips `npm install` when the build command is blank, which causes `functions/` imports (e.g., `dayjs`) to fail during bundling. Setting a non-empty build command ensures `node_modules` is installed before Pages Functions are built.
+
+2. Note that `d1_databases[0].remote` in `wrangler.json` is a Wrangler v4 option for local development; Cloudflare Pages' built-in Wrangler v3 will log a harmless warning about it during deployment.
