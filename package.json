@@ -9,5 +9,8 @@
   },
   "scripts": {
     "dev": "npx wrangler pages dev"
+  },
+  "devDependencies": {
+    "cheerio": "^1.2.0"
   }
 }

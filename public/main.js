@@ -180,15 +180,7 @@ async function startUp() {
         document.cookie = "dismiss_dev_message=true; expires=" + date.toUTCString() + "; path=/";
     });
 
-    console.log(getCookie("dismiss_dev_message"));
-    if (getCookie("dismiss_dev_message") !== "true") {
-        $("#dev-message-modal").modal("show");
-        $("#dev-message-modal").one("hidden.bs.modal", () => {
-            showIntroModalIfNeeded();
-        });
-    } else {
-        showIntroModalIfNeeded();
-    }
+    showIntroModalIfNeeded();
 
     // Check for "new" message
     if (localStorage.getItem("lucas/schedule/seenColour") != "true" &&

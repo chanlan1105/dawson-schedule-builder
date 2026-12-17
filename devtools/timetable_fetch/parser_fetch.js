@@ -17,19 +17,13 @@ const fs = require("fs");
     const timetable_data = await (await fetch("https://timetable.dawsoncollege.qc.ca/wp-content/plugins/timetable/search.php", {
         "headers": {
             "accept": "*/*",
-            "accept-language": "en-CA,en;q=0.9,fr-CA;q=0.8,fr;q=0.7,es-US;q=0.6,es;q=0.5,en-GB;q=0.4,en-US;q=0.3",
+            "accept-language": "es-US,es;q=0.9,en-CA;q=0.8,en;q=0.7,fr-CA;q=0.6,fr;q=0.5,es-419;q=0.4",
             "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
-            "sec-ch-ua": "\"Google Chrome\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
-            "sec-ch-ua-mobile": "?0",
-            "sec-ch-ua-platform": "\"Windows\"",
-            "sec-fetch-dest": "empty",
-            "sec-fetch-mode": "cors",
-            "sec-fetch-site": "same-origin",
             "x-requested-with": "XMLHttpRequest",
-            "cookie": "wordpress_sec_64850283c7b20f24c222d31d9820bac3=2238762%7C1767153899%7CcJURuXCMqUU0mgdPZRr5AFuWzsOgKBNlv4R6T0CsKRb%7C5c88f967e1c363dc1957a08d625d55d2d384fc9851167bd9de943319dd057962; wordpress_test_cookie=WP%20Cookie%20check; wordpress_sec_64850283c7b20f24c222d31d9820bac3=2238762%7C1767153899%7CcJURuXCMqUU0mgdPZRr5AFuWzsOgKBNlv4R6T0CsKRb%7C5c88f967e1c363dc1957a08d625d55d2d384fc9851167bd9de943319dd057962; wordpress_logged_in_64850283c7b20f24c222d31d9820bac3=2238762%7C1767153899%7CcJURuXCMqUU0mgdPZRr5AFuWzsOgKBNlv4R6T0CsKRb%7C400de2810ad69bbf0ca324f0729dbd63ba402d87bc96ce5fbde54b90098d0d3b; dawson_tta={}",
+            "cookie": "wordpress_sec_64850283c7b20f24c222d31d9820bac3=2238762%7C1797720194%7CKhJIwTYfmkQVJlEmdtNvFhC4DCuoUAocMepLAOkRT20%7C060c9142831fff7be86dc53d1f499dcb90f1d1810c7003702de1d683d3144d38; wordpress_test_cookie=WP%20Cookie%20check; wordpress_sec_64850283c7b20f24c222d31d9820bac3=2238762%7C1797720194%7CKhJIwTYfmkQVJlEmdtNvFhC4DCuoUAocMepLAOkRT20%7C060c9142831fff7be86dc53d1f499dcb90f1d1810c7003702de1d683d3144d38; wordpress_logged_in_64850283c7b20f24c222d31d9820bac3=2238762%7C1797720194%7CKhJIwTYfmkQVJlEmdtNvFhC4DCuoUAocMepLAOkRT20%7C6a7899962755ecab0f1d045d741fd50d1f5d5736951de3ac5f3d37bde4630abc; dawson_tta={}",
             "Referer": "https://timetable.dawsoncollege.qc.ca/"
         },
-        "body": "action=timetable_search&nonce=62c4db9f3c&specific_ed=&discipline=&general_ed=&special_ed=&certificates=&learning_comm=&course_title=-&section=&teacher=&intensive=&seats=",
+        "body": "action=timetable_search&nonce=a991d69fd0&specific_ed=&discipline=&general_ed=&special_ed=&certificates=&learning_comm=&course_title=-&section=&teacher=&intensive=&seats=",
         "method": "POST"
     })).text();
     

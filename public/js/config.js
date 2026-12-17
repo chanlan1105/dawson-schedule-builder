@@ -8,5 +8,5 @@ export const courseSchedule_key = "lucas/courseSchedule";
 export const schedules_key = "lucas/schedule/list";
 export const semester_key = "lucas/schedule/sem";
 
-export const current_semester = "W2026"; // <-- UPDATE HERE FOR NEW SEMESTERS
-export const last_semester = "F2025"; // <-- AND HERE
+export const current_semester = "W2027"; // <-- UPDATE HERE FOR NEW SEMESTERS
+export const last_semester = "F2026"; // <-- AND HERE
