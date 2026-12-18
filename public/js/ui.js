@@ -91,9 +91,9 @@ export function createCourseOptionTiles(courseCode, options, complementary = fal
  * @returns {String} elements.colour The bubble colour
  */
 function createCourseBubbles(courseCode, course, colour, options = {stub: false, preview: false}) {
-    if (course.intensive && !preview) {
+    if (course.intensive && !options.preview) {
         // If intensive course, go to intensive function
-        return addIntensive(courseCode, course.ID);
+        return addIntensive(courseCode, course);
     }
     else if (course.intensive) {
         // Cannot preview an intensive course.
@@ -127,11 +127,12 @@ function createCourseBubbles(courseCode, course, colour, options = {stub: false,
 
 /**
  * Adds an intensive course to the bottom of the schedule.
+ * @param {string} courseCode The course code.
  * @param {Course} course The course to add.
- * @returns true
+ * @returns {boolean} true
  */
-function addIntensive(course) {
-    const { code: courseCode, ID: section } = course;
+function addIntensive(courseCode, course) {
+    const { ID: section } = course;
 
     // Prep jQuery elements
     const [$intensive, $details, $title, $code, $teacher] = Array(5).fill(null).map(() => $("<div></div>"));
@@ -186,7 +187,7 @@ function addIntensive(course) {
 export function displayCourseBubbles(courseCode, course, _colour, element) {    
     if (course.intensive && element == "main") {
         // If intensive course, go to intensive function
-        return addIntensive(courseCode, course.ID);
+        return addIntensive(courseCode, course);
     }
     else if (course.intensive) {
         // Intensive courses are generally not added as bubbles.
