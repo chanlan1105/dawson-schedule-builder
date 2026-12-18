@@ -1,4 +1,4 @@
-import * as courses from "../../Data/w2026.json";
+import * as courses from "../../Data/w2027.json";
 
 export async function onRequest(context) {
     if (context.request.method != "POST") {
