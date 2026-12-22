@@ -1,19 +1,32 @@
-To fetch timetable data:
-------------------------
+# Timetable Update Runbook
 
-Steps to fetch timetable data:
-1. Navigate to timetable thru Omnivox
-2. Open Chrome Devtools
-3. Network tab 
-4. Enter "-" as the search query in Course Title/Number
-5. Click on the result "search.php" in Chrome Devtools 
-6. Copy request as fetch (Node.JS) and paste into `parser_fetch.js`
-7. Run `parser_fetch.js` using `node`
+Adding a new semester requires **zero edits to application source code**.
 
-To update webpage:
-------------------
+## Option 1: Fetch directly from Omnivox
 
-1. Search for the old timetable data filename (e.g. `w2027.json` in `functions/` and replace with the new filename).
-2. Update the navbar heading in index.html.
-3. Update current/last semester at the top of main.js.
-4. `git commit`
+1. Sign in to Omnivox and open the Dawson Timetable search page.
+2. Open Chrome DevTools -> **Network** tab.
+3. Search for `-` in **Course Title/Number**.
+4. Right-click the `search.php` request -> **Copy as fetch (Node.js)**.
+5. Paste the `cookie` header and `body` (`nonce=...`) into `devtools/timetable_fetch/fetch_timetable.mjs`.
+6. Run:
+   ```bash
+   node devtools/timetable_fetch/fetch_timetable.mjs
+   ```
+
+## Option 2: Parse a saved HTML file
+
+If you saved the `search.php` HTML response locally:
+
+```bash
+node devtools/timetable_fetch/fetch_timetable.mjs --html path/to/search.html
+```
+
+Useful flags:
+- `--dry-run`: Parse and validate without writing JSON or updating `manifest.json`.
+- `--keep-announcement`: Do not automatically set `announcement.enabled = false` when switching to a new semester.
+
+## Publishing the new semester
+
+1. Review the generated `data/semesters/<semesterId>.json` and `data/semesters/manifest.json`.
+2. Commit and push to deploy via Cloudflare Pages.

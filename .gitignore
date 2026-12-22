@@ -1,10 +1,14 @@
 helloworld.js
 
 .wrangler/
+.svelte-kit/
+build/
 node_modules/
 db/
 
 .dev.vars
 .env
+.env.*
+!.env.example
 
 .vscode/

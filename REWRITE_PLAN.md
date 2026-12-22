@@ -675,7 +675,7 @@ Downstream coding agents should execute these six dependency-ordered phases sequ
 
 ---
 
-### Phase 1: Project Scaffolding, Cloudflare Adapter & Semester Data Pipeline
+### Phase 1: Project Scaffolding, Cloudflare Adapter & Semester Data Pipeline ✅ (Complete)
 - **Scope:**
   - Initialize SvelteKit (Svelte 5 + TypeScript) in the repository root with `@sveltejs/adapter-cloudflare`, Vite, `sass`, `bootstrap` (v5), `html2canvas`, `jose`, and `cheerio` (devDependency), removing legacy `cookie`, `dayjs`, `jsonwebtoken`, `esbuild` bundling scripts (`devtools/build.js`, `devtools/raw/`), `_routes.json`, `jsconfig.json`, and `public/` once static assets (`Media/icon.png`) and data are migrated.
   - Configure `wrangler.json` for SvelteKit's Cloudflare Pages build output directory (`.svelte-kit/cloudflare`) while preserving the `DB` D1 binding (`schedule-maker-db`, `a561cef3-06d0-4e90-a8c1-4e89b9922d5b`) and `nodejs_compat`.

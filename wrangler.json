@@ -1,6 +1,6 @@
 {
     "name": "schedule-maker",
-    "pages_build_output_dir": "./public",
+    "pages_build_output_dir": ".svelte-kit/cloudflare",
     "d1_databases": [
         {
             "binding": "DB",

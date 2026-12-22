@@ -1,0 +1,11 @@
+{
+    "activeSemester": "W2027",
+    "previousSemester": "F2026",
+    "updatedAt": "2026-12-22T00:00:00.000Z",
+    "announcement": {
+        "enabled": false,
+        "id": "initial",
+        "title": "A message from the developer",
+        "paragraphs": []
+    }
+}
