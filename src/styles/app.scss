@@ -1,0 +1,85 @@
+@use "variables" as vars;
+@use "icons";
+@use "navbar";
+@use "schedule-grid";
+@use "course-bubbles";
+@use "course-search";
+@use "course-list";
+@use "custom-course";
+@use "dialogs";
+@use "print-export";
+
+/* --- CSS Custom Properties ---------------------------------------------------------- */
+
+:root {
+    --lightgray: #{vars.$lightgray};
+
+    @each $name, $value in vars.$bubble-colors {
+        --bubble-#{$name}: #{$value};
+    }
+}
+
+/* --- Bootstrap 4 Visual Parity Overrides -------------------------------------------- */
+
+a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item) {
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.table th {
+    border-top: none;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+button.dropdown-item:disabled {
+    pointer-events: all;
+}
+
+/* --- Custom Scrollbar --------------------------------------------------------------- */
+
+::-webkit-scrollbar {
+    width: 0.7rem;
+    height: 0.7rem;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 100, 100, 0.6);
+    border-radius: 0.8rem;
+
+    &:hover {
+        background: rgba(100, 100, 100, 1);
+    }
+}
+
+/* --- Shared Popover & Dropdown Elevation -------------------------------------------- */
+
+.popover,
+.dropdown-menu {
+    box-shadow: 0.125rem 0.125rem 0.3rem rgba(108, 117, 125, 0.8);
+}
+
+.dropdown-menu-end {
+    right: 0;
+    left: auto;
+}
+
+.dropdown-item {
+    transition: background-color 0.15s ease-in-out;
+    display: flex;
+    align-items: center;
+}
+
+.dropdown-icon {
+    font-size: 1.25rem;
+    margin-right: 0.3rem;
+}

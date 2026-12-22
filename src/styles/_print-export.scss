@@ -1,0 +1,62 @@
+main.export {
+    position: absolute;
+    width: 65rem;
+    max-width: unset;
+
+    #schedule,
+    #schedule-intensives-list {
+        width: 100%;
+        max-width: unset;
+        flex-grow: 1;
+    }
+
+    #course-options-sidebar,
+    #schedule-course-list,
+    #schedule-preview {
+        display: none;
+    }
+
+    .course-bubble {
+        box-shadow: none;
+    }
+
+    .course-delete {
+        display: none !important;
+    }
+}
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #navbar,
+    #course-options-sidebar,
+    #schedule-course-list,
+    #schedule-preview,
+    .course-delete,
+    .popover,
+    .modal,
+    .modal-backdrop,
+    #main-page-loading-alert {
+        display: none !important;
+    }
+
+    main.container-fluid {
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+    }
+
+    #schedule,
+    #schedule-intensives-list {
+        width: 100% !important;
+        max-width: none !important;
+        flex: 0 0 100% !important;
+    }
+
+    .course-bubble {
+        box-shadow: none !important;
+    }
+}

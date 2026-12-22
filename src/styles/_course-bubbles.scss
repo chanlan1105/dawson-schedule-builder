@@ -1,0 +1,78 @@
+@use "sass:color";
+@use "variables" as vars;
+
+@keyframes flash {
+    0% {
+        opacity: 0.3;
+    }
+    40% {
+        opacity: 0.6;
+    }
+    60% {
+        opacity: 0.6;
+    }
+    100% {
+        opacity: 0.3;
+    }
+}
+
+@mixin bubble($bkg) {
+    background-color: $bkg;
+    border: 0.0625rem solid color.adjust($bkg, $lightness: -(color.channel($bkg, "lightness", $space: hsl) * 0.2));
+    color: #fff;
+}
+
+.course-bubble {
+    border-radius: 0.3rem;
+    box-shadow: 0.1rem 0.1rem 0.3rem #0000004a;
+    font-size: 0.8rem;
+    overflow: hidden;
+    height: 100%;
+    padding: 0.1rem 0.4rem;
+
+    &.preview {
+        animation: flash 2s linear 0s infinite;
+    }
+
+    .course-title {
+        font-weight: bold;
+    }
+
+    .course-delete {
+        cursor: pointer;
+        float: right;
+        position: relative;
+        top: -0.2rem;
+        opacity: 0;
+        transition:
+            top 0.25s ease-in-out,
+            opacity 0.25s ease-in-out;
+        font-size: 1rem;
+        background: none;
+        border: none;
+        color: inherit;
+        padding: 0;
+
+        &:hover {
+            font-weight: bold;
+        }
+    }
+}
+
+.course-bubble-conflict {
+    border: 0.125rem dashed rgb(194, 63, 63);
+    background-color: rgb(255, 182, 182);
+    color: rgb(153, 26, 26);
+    font-weight: bold;
+}
+
+@each $name, $value in vars.$bubble-colors {
+    .course-bubble-#{$name} {
+        @include bubble($value);
+    }
+}
+
+main:not(.export) .course-bubble:hover .course-delete {
+    top: 0.2rem;
+    opacity: 0.8;
+}

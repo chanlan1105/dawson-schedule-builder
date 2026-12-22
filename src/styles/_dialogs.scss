@@ -1,0 +1,55 @@
+@keyframes shakeX {
+    from,
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+        transform: translate3d(-10px, 0, 0);
+    }
+
+    20%,
+    40%,
+    60%,
+    80% {
+        transform: translate3d(10px, 0, 0);
+    }
+}
+
+.alert.shake {
+    animation: shakeX 1s;
+}
+
+#main-page-loading-alert {
+    box-shadow: 0 0.1rem 0.3rem -0.1rem #856404;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    position: fixed;
+    z-index: 1;
+    right: 1rem;
+}
+
+.dialog-queue-modal {
+    z-index: 1100;
+
+    .modal-content {
+        box-shadow: 2px 2px 5px rgba(108, 117, 125, 0.8);
+    }
+
+    .dialog-ok-btn {
+        min-width: 3rem;
+    }
+}
+
+.modal-backdrop-static {
+    z-index: 1050;
+}
+
+.modal-open-layer {
+    z-index: 1055;
+}

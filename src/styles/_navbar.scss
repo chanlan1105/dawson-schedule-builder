@@ -1,0 +1,50 @@
+#navbar {
+    padding: 0.7rem 2rem;
+    box-shadow: 0 -0.125rem 0.3125rem 0.3125rem rgba(108, 117, 125, 0.8);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    .navbar-brand {
+        flex-grow: 1;
+        margin-right: 0;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: none;
+        }
+    }
+
+    .nav-attribution {
+        font-size: 1em;
+    }
+
+    .dropdown-menu.dropdown-menu-end {
+        top: 100%;
+        right: 0;
+        left: auto;
+    }
+}
+
+.nav-icon {
+    font-size: 1.5em;
+    margin-right: 0.3rem;
+}
+
+.nav-link {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+@media (max-width: 929px) {
+    .navbar-brand-930 {
+        display: none;
+    }
+}
+
+@media (max-width: 799px) {
+    .navbar-brand-800 {
+        display: none;
+    }
+}

@@ -673,6 +673,8 @@ Preserving the exact legacy endpoint paths ensures clean separation of concerns 
 
 Downstream coding agents should execute these six dependency-ordered phases sequentially. Each phase leaves the repository in a type-checked, buildable state.
 
+This section should be kept up-to-date with the current implementation status. When a phase is complete, it should be marked off as such.
+
 ---
 
 ### Phase 1: Project Scaffolding, Cloudflare Adapter & Semester Data Pipeline ✅ (Complete)
@@ -690,7 +692,7 @@ Downstream coding agents should execute these six dependency-ordered phases sequ
 
 ---
 
-### Phase 2: Server Data Layer, Timetable API Endpoints & Styling Foundation
+### Phase 2: Server Data Layer, Timetable API Endpoints & Styling Foundation ✅ (Complete)
 - **Scope:**
   - Implement `src/lib/server/timetable.ts` backed by `manifest.json` and Vite glob imports, plus server endpoints `GET /courses`, `POST /course/sections`, `POST /course/complementary` (with updated English + French complementary regex `/^[A-Z0-9]{3}-[BF][XW][ACLMPSTX]-(?:03|DW)$/`), and `POST /course/schedule` (handling both single numeric section IDs and numeric arrays, and safely ignoring missing course codes).
   - Implement `src/hooks.server.ts` to redirect legacy `/index.html` and `/public.html` requests to `/`.

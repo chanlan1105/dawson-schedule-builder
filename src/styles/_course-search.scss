@@ -1,0 +1,195 @@
+@use "variables" as vars;
+
+#course-options-sidebar {
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+#course-options-container {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+#course-teacher {
+    min-height: 6rem;
+    max-height: 10rem;
+    resize: vertical;
+}
+
+#course-search-best-accordion {
+    label {
+        font-size: 0.9rem;
+    }
+
+    p {
+        font-size: 0.9rem;
+        margin-bottom: 0.3rem;
+    }
+
+    &.validated input:invalid {
+        @include vars.form-invalid-input;
+    }
+}
+
+#course-start-min,
+#course-end-max {
+    cursor: text;
+}
+
+#course-search-accordion .form-group {
+    margin-bottom: 0;
+}
+
+#course-search-spinner {
+    margin-left: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+@media (min-width: 992px) {
+    #course-options-sidebar {
+        position: relative;
+        overflow: auto;
+    }
+
+    #course-search-best-accordion .row {
+        flex-flow: column;
+    }
+
+    #course-options-container {
+        position: absolute;
+        width: 100%;
+    }
+
+    #course-options > .card {
+        margin-bottom: 0.2rem;
+    }
+}
+
+@media (max-width: 991px) {
+    #course-options-container {
+        margin-bottom: 1rem;
+    }
+
+    #course-options {
+        display: flex;
+        flex-flow: row;
+        overflow: auto;
+    }
+
+    #course-options .card {
+        min-width: 15rem;
+        margin-right: 0.2rem;
+
+        &.intensive {
+            min-width: 30rem;
+        }
+
+        .card-body {
+            flex: unset;
+        }
+    }
+}
+
+#course-options:not(:empty) {
+    margin-bottom: 1rem;
+}
+
+#course-options > div.card {
+    transition: background-color 0.25s ease-in-out;
+    cursor: pointer;
+
+    p {
+        margin-bottom: 0.3rem;
+        font-size: 0.9rem;
+    }
+
+    &:not(.active):hover {
+        background-color: rgb(240, 240, 240);
+    }
+}
+
+#course-options div.card-body {
+    display: grid;
+    grid-template-columns: min-content auto;
+
+    .material-icon {
+        font-size: 1rem;
+        padding-right: 0.4rem;
+        line-height: 1.35rem;
+    }
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.course-option-title,
+.course-option-teacher,
+.course-option-section {
+    font-weight: bold;
+}
+
+.course-option-note,
+.course-option-schedule {
+    font-size: 0.78rem !important;
+}
+
+#course-options .card.active {
+    background-color: rgb(62, 62, 62);
+    cursor: default;
+    position: relative;
+}
+
+#course-options .course-confirm-btns {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    font-size: 0.8rem;
+    color: #fff;
+
+    .btn-group {
+        width: 100%;
+    }
+}
+
+#course-complementary-warning {
+    font-size: 0.8rem;
+}
+
+.autocomplete-items {
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    z-index: 99;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 20rem;
+    overflow-y: auto;
+
+    button,
+    div {
+        padding: 0.5rem 0.75rem;
+        cursor: pointer;
+        background-color: #fff;
+        border-bottom: 1px solid #d4d4d4;
+        width: 100%;
+        text-align: left;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        font-size: 0.9rem;
+
+        &:hover {
+            background-color: #e9e9e9;
+        }
+    }
+}
+
+.autocomplete-active {
+    background-color: var(--bs-primary) !important;
+    color: #fff !important;
+}
