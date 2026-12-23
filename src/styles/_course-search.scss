@@ -31,11 +31,6 @@
     }
 }
 
-#course-start-min,
-#course-end-max {
-    cursor: text;
-}
-
 #course-search-accordion .form-group {
     margin-bottom: 0;
 }
@@ -137,20 +132,34 @@
 #course-options .card.active {
     background-color: rgb(62, 62, 62);
     cursor: default;
-    position: relative;
+    display: grid;
+    grid-template-areas: "stack";
+
+    > .card-body {
+        grid-area: stack;
+        opacity: 0.15;
+    }
 }
 
 #course-options .course-confirm-btns {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 75%;
+    grid-area: stack;
+    align-self: center;
+    justify-self: center;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: 0.6rem;
     font-size: 0.8rem;
     color: #fff;
 
     .btn-group {
         width: 100%;
+    }
+
+    .btn {
+        white-space: nowrap;
+        padding-left: 0.4rem;
+        padding-right: 0.4rem;
     }
 }
 

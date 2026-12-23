@@ -673,7 +673,9 @@ Preserving the exact legacy endpoint paths ensures clean separation of concerns 
 
 Downstream coding agents should execute these six dependency-ordered phases sequentially. Each phase leaves the repository in a type-checked, buildable state.
 
-This section should be kept up-to-date with the current implementation status. When a phase is complete, it should be marked off as such.
+> **Mandatory Phase Completion Gate:** Every phase with UI changes **must** pass a **live browser click-through** (against the running dev or preview server, verifying all interactive acceptance criteria and zero console/runtime errors) in addition to `npm run check` and `npm run build` **before** it may be marked `✅ (Complete)`. Static type checks, builds, and unit assertions alone are not sufficient.
+
+This section should be kept up-to-date with the current implementation status. When a phase is complete (including live browser verification), it should be marked off as such.
 
 ---
 
@@ -724,7 +726,7 @@ This section should be kept up-to-date with the current implementation status. W
 
 ---
 
-### Phase 4: Course Autocomplete, Section Filtering Modes & Preview Flow
+### Phase 4: Course Autocomplete, Section Filtering Modes & Preview Flow ✅ (Complete)
 - **Scope:**
   - Implement `search.svelte.ts` and `CourseAutocomplete.svelte` (3-char threshold, bold substring highlighting, `ArrowUp`/`ArrowDown`/`Enter`/`Tab`-selects-first keyboard navigation, outside-click close, input-typing filter disablement, duplicate course check, and Complementary Courses warning banner).
   - Implement `FilterTabs.svelte` and all filter panels:
