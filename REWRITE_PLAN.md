@@ -707,7 +707,7 @@ This section should be kept up-to-date with the current implementation status. W
 
 ---
 
-### Phase 3: Core Reactive State, Calendar Grid, Conflict Engine & Course Management
+### Phase 3: Core Reactive State, Calendar Grid, Conflict Engine & Course Management ✅ (Complete)
 - **Scope:**
   - Implement pure time & conflict utilities (`src/lib/utils/time.ts`, `src/lib/utils/conflict.ts`): HHMM-to-minutes parsing, half-hour slot generation, dynamic evening grid end-time calculation (`18:00` default, auto-extending up to `22:00` when active/previewed courses run past `18:00`), overlap detection (ignoring `intensive` and `day: null` slots), and `Try Best` break-before / break-after minute-gap arithmetic.
   - Implement FIFO Promise-queued dialog system (`dialogs.svelte.ts` + `DialogQueueHost.svelte`) supporting `alert()`, `confirm()`, and `prompt()`.

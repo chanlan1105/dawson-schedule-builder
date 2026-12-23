@@ -36,6 +36,29 @@
 
 .dialog-queue-modal {
     z-index: 1100;
+    opacity: 0;
+    transition: opacity 0.15s linear;
+
+    .modal-dialog {
+        transform: translateY(-50px);
+        transition: transform 0.3s ease-out;
+    }
+
+    &.show {
+        opacity: 1;
+
+        .modal-dialog {
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+
+        .modal-dialog {
+            transition: none;
+        }
+    }
 
     .modal-content {
         box-shadow: 2px 2px 5px rgba(108, 117, 125, 0.8);
