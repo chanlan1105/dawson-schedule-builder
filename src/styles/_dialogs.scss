@@ -52,10 +52,15 @@
         }
     }
 
+    &:not(.show) {
+        pointer-events: none;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        transition: none;
+        transition-duration: 0.1s;
 
         .modal-dialog {
+            transform: none;
             transition: none;
         }
     }
@@ -71,8 +76,29 @@
 
 .modal-backdrop-static {
     z-index: 1050;
+
+    &:not(.show) {
+        pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: opacity 0.1s linear;
+    }
 }
 
 .modal-open-layer {
     z-index: 1055;
+
+    &:not(.show) {
+        pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: opacity 0.1s linear;
+
+        .modal-dialog {
+            transform: none;
+            transition: none;
+        }
+    }
 }

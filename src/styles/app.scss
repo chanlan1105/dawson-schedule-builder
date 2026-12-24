@@ -21,7 +21,8 @@
 
 /* --- Bootstrap 4 Visual Parity Overrides -------------------------------------------- */
 
-a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item) {
+a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item),
+.btn-link {
     text-decoration: none;
 
     &:hover {

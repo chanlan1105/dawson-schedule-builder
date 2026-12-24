@@ -1,7 +1,13 @@
 <script lang="ts">
     import { onMount } from "svelte";
+    import Icon from "$lib/components/layout/Icon.svelte";
     import Navbar from "$lib/components/layout/Navbar.svelte";
+    import CustomCourseModal from "$lib/components/modals/CustomCourseModal.svelte";
+    import DevAnnouncementModal from "$lib/components/modals/DevAnnouncementModal.svelte";
     import DialogQueueHost from "$lib/components/modals/DialogQueueHost.svelte";
+    import IntroModal from "$lib/components/modals/IntroModal.svelte";
+    import LoadScheduleModal from "$lib/components/modals/LoadScheduleModal.svelte";
+    import TutorialOverlay from "$lib/components/modals/TutorialOverlay.svelte";
     import CalendarGrid from "$lib/components/schedule/CalendarGrid.svelte";
     import CourseList from "$lib/components/schedule/CourseList.svelte";
     import IntensiveCourseList from "$lib/components/schedule/IntensiveCourseList.svelte";
@@ -12,7 +18,8 @@
     import SectionOptionCard from "$lib/components/search/SectionOptionCard.svelte";
     import TeacherFilterPanel from "$lib/components/search/TeacherFilterPanel.svelte";
     import TryBestFilterPanel from "$lib/components/search/TryBestFilterPanel.svelte";
-    import { showConfirm } from "$lib/state/dialogs.svelte";
+    import { DEV_MESSAGE_COOKIE, STORAGE_KEYS } from "$lib/constants/config";
+    import { showAlert, showConfirm, showPrompt } from "$lib/state/dialogs.svelte";
     import {
         clearSchedule,
         confirmAndRemoveCourse,
@@ -21,8 +28,10 @@
         getMainGridEndMinutes,
         getPreviewBubbles,
         getRegularCourseList,
+        getSavedSchedules,
         getShowSlowLoadingBanner,
         initializeScheduleState,
+        saveScheduleByName,
         setCourseColor
     } from "$lib/state/schedule.svelte";
     import {
@@ -40,15 +49,23 @@
         getFilterEmptyMessage,
         getFilterEnabled,
         getIsComplementaryMode,
-        getIsLoadingSections,
         getSearchQuery,
+        getIsLoadingSections,
         getSelectedCourseSections,
         getSelectedCourseTeachers,
         selectCourse,
         selectFilterMode,
         setSearchQuery
     } from "$lib/state/search.svelte";
+    import {
+        advanceTutorialFrom,
+        clearLegacyColourCallout,
+        startTutorial,
+        triggerLegacyColourCallout
+    } from "$lib/state/tutorial.svelte";
     import type { BubbleColor } from "$lib/types/schedule";
+    import { extractWeekdaySlots } from "$lib/utils/conflict";
+    import { exportScheduleAsPng, printSchedule } from "$lib/utils/export";
     import type { AutocompleteSuggestion, SectionOptionItem } from "$lib/utils/search";
     import type { PageData } from "./$types";
 
@@ -59,6 +76,12 @@
     let { data }: Props = $props();
 
     let courseInputEl = $state<HTMLInputElement | null>(null);
+    let mainEl = $state<HTMLElement | null>(null);
+
+    let devAnnouncementOpen = $state(false);
+    let introModalOpen = $state(false);
+    let customCourseModalOpen = $state(false);
+    let loadScheduleModalOpen = $state(false);
 
     let mainBubbles = $derived(getMainBubbles());
     let previewBubbles = $derived(getPreviewBubbles());
@@ -79,14 +102,92 @@
     let activeOptionKey = $derived(getActiveOptionKey());
     let filterEmptyMessage = $derived(getFilterEmptyMessage());
 
-    onMount(() => {
-        void initializeScheduleState(
-            data.activeSemester,
-            data.previousSemester,
-            data.courseList,
-            data.loadError
-        );
+    /**
+     * Reads a browser cookie value by name.
+     *
+     * @param name - Cookie key to look up.
+     * @returns Cookie value string, or `null` if absent.
+     */
+    function getCookie(name: string): string | null {
+        const prefix = `${name}=`;
+        for (const part of document.cookie.split(";")) {
+            const trimmed = part.trim();
+            if (trimmed.startsWith(prefix)) {
+                return trimmed.slice(prefix.length);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Checks onboarding flags after any developer announcement modal closes.
+     */
+    function showIntroOrCalloutIfNeeded(): void {
+        const seenIntro = window.localStorage.getItem(STORAGE_KEYS.SEEN_INTRO) === "true";
+        const seenColour = window.localStorage.getItem(STORAGE_KEYS.SEEN_COLOUR) === "true";
+
+        if (!seenIntro) {
+            introModalOpen = true;
+            return;
+        }
+
+        if (!seenColour) {
+            triggerLegacyColourCallout(() => {
+                window.localStorage.setItem(STORAGE_KEYS.SEEN_COLOUR, "true");
+            });
+        }
+    }
+
+    // Advance tutorial from Step 1 to Step 2 as soon as section cards render.
+    $effect(() => {
+        if (displayedOptions.length > 0) {
+            advanceTutorialFrom(1, 2);
+        }
     });
+
+    onMount(() => {
+        void (async () => {
+            await initializeScheduleState(
+                data.activeSemester,
+                data.previousSemester,
+                data.courseList,
+                data.loadError
+            );
+
+            if (data.announcement.enabled && getCookie(DEV_MESSAGE_COOKIE) !== "true") {
+                devAnnouncementOpen = true;
+            } else {
+                showIntroOrCalloutIfNeeded();
+            }
+        })();
+
+        return () => {
+            clearLegacyColourCallout();
+        };
+    });
+
+    /**
+     * Closes the developer announcement modal and continues the startup modal sequence.
+     */
+    function handleCloseDevAnnouncement(): void {
+        devAnnouncementOpen = false;
+        showIntroOrCalloutIfNeeded();
+    }
+
+    /**
+     * Closes the Intro / About modal, persists onboarding flags, and optionally launches the tutorial.
+     *
+     * @param shouldLaunchTutorial - `true` when the user clicked `Close and launch tutorial`.
+     */
+    function handleCloseIntro(shouldLaunchTutorial: boolean): void {
+        introModalOpen = false;
+        window.localStorage.setItem(STORAGE_KEYS.SEEN_INTRO, "true");
+        window.localStorage.setItem(STORAGE_KEYS.SEEN_COLOUR, "true");
+
+        if (shouldLaunchTutorial) {
+            startTutorial();
+        }
+    }
 
     /**
      * Prompts for confirmation before clearing all courses from the active schedule.
@@ -98,6 +199,68 @@
         if (confirmed) {
             clearSchedule();
         }
+    }
+
+    /**
+     * Prompts whether to exclude intensive courses and exports the schedule grid as a 2x PNG.
+     */
+    async function handleExportPng(): Promise<void> {
+        if (!mainEl) {
+            return;
+        }
+
+        const excludeIntensives = await showConfirm("Exclude intensive courses? (Recommended: Yes)");
+        try {
+            await exportScheduleAsPng(mainEl, excludeIntensives);
+        } catch (error) {
+            console.error("Failed to export schedule as PNG:", error);
+            await showAlert("There was an error exporting your schedule as an image. Please try again.");
+        }
+    }
+
+    /**
+     * Prompts for a schedule name, handles overwrite confirmation, saves a deep clone,
+     * and optionally clears the active schedule to start fresh.
+     */
+    async function handleSaveSchedule(): Promise<void> {
+        const name = await showPrompt("What would you like to name this schedule?", {
+            placeholder: "Schedule #1"
+        });
+        if (!name) {
+            return;
+        }
+
+        const exists = getSavedSchedules().some((item) => item.n === name);
+        if (exists) {
+            const overwrite = await showConfirm(
+                `You already have a schedule called ${name}. Would you like to overwrite it?`
+            );
+            if (!overwrite) {
+                return;
+            }
+        }
+
+        saveScheduleByName(name);
+
+        const restart = await showConfirm([
+            "Your schedule has been successfully saved. You can load it again from the overflow menu.",
+            "Would you like to restart and create a new schedule?"
+        ]);
+        if (restart) {
+            clearSchedule();
+        }
+    }
+
+    /**
+     * Opens the Load Saved Schedule modal, or alerts when none are saved.
+     */
+    function handleOpenLoadModal(): void {
+        if (getSavedSchedules().length === 0) {
+            void showAlert("You have no saved schedules.");
+            return;
+        }
+
+        loadScheduleModalOpen = true;
     }
 
     /**
@@ -120,22 +283,26 @@
     }
 
     /**
-     * Fetches sections for the course chosen from autocomplete.
+     * Fetches sections for the course chosen from autocomplete and advances tutorial Step 0.
      *
      * @param suggestion - Selected autocomplete suggestion.
      */
     function handleSelectCourse(suggestion: AutocompleteSuggestion): void {
+        advanceTutorialFrom(0, 1);
         void selectCourse(suggestion.label, suggestion.courseCode, suggestion.isComplementary);
     }
 
     /**
-     * Confirms adding a section option card and returns focus to `#course` on success.
+     * Confirms adding a section option card, advances tutorial Step 2, and refocuses `#course`.
      *
      * @param item - Section option item to add.
      */
     async function handleConfirmAddOption(item: SectionOptionItem): Promise<void> {
         const added = await confirmAddOptionCard(item);
         if (added) {
+            const hasGridBubbles =
+                !item.section.intensive && extractWeekdaySlots(item.section.schedule, false).length > 0;
+            advanceTutorialFrom(2, hasGridBubbles ? 3 : 4);
             courseInputEl?.focus();
         }
     }
@@ -154,6 +321,12 @@
     activeSemester={data.activeSemester}
     showHomeExtras={true}
     onClearSchedule={handleClearSchedule}
+    onExportPng={handleExportPng}
+    onPrintSchedule={printSchedule}
+    onSaveSchedule={handleSaveSchedule}
+    onLoadSchedule={handleOpenLoadModal}
+    onOpenAbout={() => (introModalOpen = true)}
+    onLaunchTutorial={startTutorial}
 />
 
 {#if showSlowLoadingBanner}
@@ -163,7 +336,7 @@
     </div>
 {/if}
 
-<main class="container-fluid px-5 py-3">
+<main class="container-fluid px-5 py-3" bind:this={mainEl}>
     <div class="row">
         <div id="course-options-sidebar" class="col-lg-3">
             <div id="course-options-container">
@@ -209,7 +382,7 @@
                     </div>
                 {/if}
 
-                <div id="course-options">
+                <div id="course-options" class="mt-4">
                     {#each displayedOptions as item (item.key)}
                         <SectionOptionCard
                             {item}
@@ -221,6 +394,18 @@
                         />
                     {/each}
                 </div>
+
+                <big>Or enter your course manually:</big>
+                <small class="d-block">You can also use this option to add a custom course!</small>
+
+                <button
+                    class="btn btn-sm w-100 d-block btn-outline-secondary my-2"
+                    type="button"
+                    id="course-manual"
+                    onclick={() => (customCourseModalOpen = true)}
+                >
+                    Add course manually <Icon name="add_circle_outline" />
+                </button>
             </div>
         </div>
 
@@ -247,5 +432,25 @@
         />
     </div>
 </main>
+
+<DevAnnouncementModal
+    open={devAnnouncementOpen}
+    announcement={data.announcement}
+    onClose={handleCloseDevAnnouncement}
+/>
+
+<IntroModal open={introModalOpen} onClose={handleCloseIntro} />
+
+<CustomCourseModal
+    open={customCourseModalOpen}
+    onClose={() => (customCourseModalOpen = false)}
+/>
+
+<LoadScheduleModal
+    open={loadScheduleModalOpen}
+    onClose={() => (loadScheduleModalOpen = false)}
+/>
+
+<TutorialOverlay />
 
 <DialogQueueHost />

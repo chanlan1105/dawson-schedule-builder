@@ -3,6 +3,7 @@
     import { type DialogQueueItem, getActiveDialog, resolveActiveDialog } from "$lib/state/dialogs.svelte";
 
     const CLOSE_FALLBACK_MS = 320;
+    const REDUCED_MOTION_CLOSE_MS = 120;
 
     let activeDialog = $derived(getActiveDialog());
     let displayedDialog = $state<DialogQueueItem | null>(null);
@@ -12,6 +13,15 @@
 
     let pendingResult: boolean | string | null | undefined;
     let closeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    /**
+     * Checks whether the user prefers reduced motion.
+     *
+     * @returns `true` when reduced motion is preferred.
+     */
+    function prefersReducedMotion(): boolean {
+        return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
 
     let alertOkEl: HTMLButtonElement | undefined = $state();
     let confirmYesEl: HTMLButtonElement | undefined = $state();
@@ -35,8 +45,12 @@
             return;
         }
 
-        const frameId = requestAnimationFrame(() => {
-            isOpen = true;
+        let innerFrameId = 0;
+        const outerFrameId = requestAnimationFrame(() => {
+            // Double rAF guarantees the closed starting frame is painted before entering.
+            innerFrameId = requestAnimationFrame(() => {
+                isOpen = true;
+            });
         });
 
         void tick().then(() => {
@@ -50,7 +64,10 @@
             }
         });
 
-        return () => cancelAnimationFrame(frameId);
+        return () => {
+            cancelAnimationFrame(outerFrameId);
+            cancelAnimationFrame(innerFrameId);
+        };
     });
 
     /**
@@ -88,16 +105,18 @@
         isOpen = false;
 
         // Fallback ensures the queue advances even when transitions are disabled or skipped.
-        closeTimer = setTimeout(finishClose, CLOSE_FALLBACK_MS);
+        const fallbackMs = prefersReducedMotion() ? REDUCED_MOTION_CLOSE_MS : CLOSE_FALLBACK_MS;
+        closeTimer = setTimeout(finishClose, fallbackMs);
     }
 
     /**
-     * Handles the end of the dialog slide transition during dismissal.
+     * Handles the end of the dialog transition during dismissal.
      *
-     * @param event - Transition end event from the modal dialog element.
+     * @param event - Transition end event from the modal wrapper or dialog element.
      */
     function handleDialogTransitionEnd(event: TransitionEvent): void {
-        if (event.target === event.currentTarget && event.propertyName === "transform" && isClosing) {
+        const expectedProperty = prefersReducedMotion() ? "opacity" : "transform";
+        if (event.target === event.currentTarget && event.propertyName === expectedProperty && isClosing) {
             finishClose();
         }
     }
@@ -153,6 +172,7 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-queue-title"
+        ontransitionend={handleDialogTransitionEnd}
     >
         <div class="modal-dialog" ontransitionend={handleDialogTransitionEnd}>
             <div class="modal-content">

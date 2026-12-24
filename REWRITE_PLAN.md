@@ -7,10 +7,10 @@ This document specifies the complete rewrite of **Dawson Mock Schedule Builder**
 > **Instruction for Downstream Coding Agents:** Follow the specifications, data contracts, and phase acceptance criteria in this document strictly. Preserve visual fidelity and existing `localStorage` / D1 production compatibility while fixing the documented legacy bugs.
 
 ### Confirmed Product & Architecture Decisions
-1. **Runtime & Hosting:** SvelteKit (Svelte 5 + TypeScript) with `@sveltejs/adapter-cloudflare`, deployed to Cloudflare Pages and bound to the existing production Cloudflare D1 database (`schedule-maker-db`, binding `DB`).
+1. **Runtime & Hosting:** SvelteKit 2 (Svelte 5 + TypeScript) with `@sveltejs/adapter-cloudflare`, deployed to Cloudflare Pages and bound to the existing production Cloudflare D1 database (`schedule-maker-db`, binding `DB`). Local dev omits `"remote": true` on the D1 binding so `vite dev` uses Wrangler's local emulator instead of opening remote connections.
 2. **Semester Data Layer (Zero Code Edits per Semester):** Timetable data lives as static JSON files in the repository alongside a single `manifest.json` metadata file. `devtools/timetable_fetch/` writes the new `<semesterId>.json` file and updates `manifest.json` automatically; committing and pushing deploys the new semester without touching application source code or consuming D1 read quotas. D1 remains dedicated strictly to the Feedback system. Legacy `Data/*.js` files (`f2023.js`–`w2025.js`) are retired/removed.
 3. **Single Active Semester & `localStorage` Compatibility:** The app serves a single active semester at a time (driven by `manifest.json`). Existing `lucas/*` `localStorage` keys are preserved for seamless mid-semester migration, and the existing semester-rollover wipe behavior (with the returning-user welcome notice) is retained.
-4. **Styling & UI Dependencies:** Upgrade from Bootstrap 4.3 CDN to **Bootstrap 5 (SCSS/CSS)** compiled via Vite alongside scoped Svelte styles and existing SCSS tokens, maintaining visual parity with the current app. Drop **jQuery**, **Popper v1**, **Moment.js**, **Tempus Dominus**, **Font Awesome 4**, and dead **jsPDF** dependencies, replacing all interactive widgets (modals, popovers, accordions, autocomplete, 30-minute time selectors) with native Svelte 5 state-driven components.
+4. **Styling & UI Dependencies:** Upgrade from Bootstrap 4.3 CDN to **Bootstrap 5 (precompiled `bootstrap/dist/css/bootstrap.min.css`)** imported ahead of `src/styles/app.scss`, alongside scoped Svelte styles and existing SCSS tokens, maintaining visual parity with the current app while avoiding Sass deprecation warnings from compiling Bootstrap 5 SCSS. Drop **jQuery**, **Popper v1**, **Moment.js**, **Tempus Dominus**, **Font Awesome 4**, and dead **jsPDF** dependencies, replacing all interactive widgets (modals, popovers, accordions, autocomplete, 30-minute time selectors) with native Svelte 5 state-driven components.
 5. **Calendar Grid & Timetable Edge Cases:**
    - Default the weekly grid to **8:00–18:00**, and **dynamically extend** grid rows in 30-minute increments up to **22:00** whenever an added, previewed, or loaded course has sessions ending after 18:00.
    - Support **online / unscheduled (`day: null`)** timeslots without crashing or rendering broken grid blocks.
@@ -38,9 +38,9 @@ The application consists of three pages sharing a common top navigation bar, Boo
 
 #### Top Navigation Bar
 - **Appearance:** Sticky top (`position: sticky; top: 0; z-index: 10`), dark background (`bg-dark navbar-dark`), padding `0.7rem 2rem`, bottom drop shadow `0 -0.125rem 0.3125rem 0.3125rem rgba(108, 117, 125, 0.8)`.
-- **Left Brand (`flex-grow: 1`):** Displays `Dawson Mock Schedule Builder`. On the `/` route only, appends ` • Updated for <ACTIVE_SEMESTER>` (e.g., ` • Updated for W2027`), which hides below `800px` viewport width (`max-width: 799px`). On `/feedback` and `/feedback/admin`, clicking the left brand navigates back to `/`.
-- **Right Attribution (`flex-grow: 1`, right-aligned, `1em` font size):** Displays `Made by Lucas` followed by ` • ❤ Enriched Science`, where the suffix hides below `930px` viewport width (`max-width: 929px`).
-- **Overflow Menu (shown on `/` only):** Rightmost nav item labeled `Menu` preceded by a `1.5em` `menu` Material Icon. Clicking toggles a right-aligned dropdown menu (`box-shadow: 0.125rem 0.125rem 0.3rem rgba(108, 117, 125, 0.8)`) with three sections separated by horizontal dividers:
+- **Left Brand (`flex-grow: 1`):** Displays `Dawson Mock Schedule Builder`. On the `/` route only, appends ` • Updated for <ACTIVE_SEMESTER>` (e.g., ` • Updated for W2027`) with symmetric single-space spacing on both sides of `•` (use explicit `{" "}&bull; ` in Svelte so template whitespace trimming does not collapse the leading space), which hides below `800px` viewport width (`max-width: 799px`). On `/feedback` and `/feedback/admin`, clicking the left brand navigates back to `/`.
+- **Right Attribution (`flex-grow: 1`, right-aligned, `1em` font size):** Displays `Made by Lucas` followed by ` • ❤ Enriched Science` with symmetric single-space spacing on both sides of `•` (`{" "}&bull; `), where the suffix hides below `930px` viewport width (`max-width: 929px`).
+- **Overflow Menu (shown on `/` only):** Rightmost nav item labeled `Menu` (`#navbar-menu`, styled with `.nav-link` and **not** `.btn`/`.btn-link` so button icon rules do not override `.nav-icon` size) preceded by a `1.5em` (`24px`) `menu` Material Icon vertically centered via flex `align-items: center` with no manual `top` offset. Clicking toggles a right-aligned dropdown menu positioned flush with `#navbar-menu`'s right edge and opening downward and inward to the left (`top: 100%; right: 0; left: auto;`, never overflowing off the right edge of the viewport; `box-shadow: 0.125rem 0.125rem 0.3rem rgba(108, 117, 125, 0.8)`). All dropdown item icons (`1.25rem` / `20px`) are vertically centered via flex `align-items: center` with no manual `top` offset, and `.dropdown-item` links (including `Send feedback`) must **not** underline on hover. Three sections separated by horizontal dividers:
   1. **Header `Schedule Tools`:**
      - `Clear schedule` (`delete` icon)
      - `Export schedule as PNG` (`image` icon)
@@ -94,8 +94,10 @@ When `/` loads in the browser, initialization executes in the following order:
 
 ### 1.3 Custom Queued Dialog Modals (Alert, Confirm, Prompt)
 
+All modals across the application (startup Developer Announcement and Intro/About modals, Custom Course modal, Load Saved Schedule modal, and queued Alert/Confirm/Prompt dialogs) must **animate smoothly when shown and hidden** using Bootstrap's fade (`opacity`, `0.15s linear`) and vertical slide (`transform`, `0.3s ease-out`) transitions, disabling pointer events while closing and resetting transient modal form state only after the exit transition finishes. Under `prefers-reduced-motion: reduce`, disable the vertical slide and use a short `0.1s` opacity fade.
+
 All application alerts, confirmations, and text prompts use a unified, Promise-based **FIFO modal queue** instead of native `window.alert/confirm/prompt`:
-- **Visual Style:** Centered Bootstrap modal without a dark backdrop (`z-index: 1100`), modal body drop shadow `2px 2px 5px rgba(108, 117, 125, 0.8)`, heading `<h4>This page says</h4>`.
+- **Visual Style & Animation:** Top-aligned Bootstrap `.modal-dialog` (no `modal-dialog-centered`) without a dark backdrop (`z-index: 1100`), modal body drop shadow `2px 2px 5px rgba(108, 117, 125, 0.8)`, heading `<h4>This page says</h4>`. Slides down from the top on open (`transform: translateY(-50px)` -> `translateY(0)`, `0.3s ease-out`, with `opacity: 0` -> `1`, `0.15s linear`), remains positioned near the top of the viewport, and slides back up on close before resolving/advancing the queue (respecting `prefers-reduced-motion: reduce`).
 - **Queueing Rule:** Only one dialog modal may be visible at a time. Concurrent calls queue in FIFO order; the next queued dialog opens only after the current dialog finishes its close transition.
 - **Variants:**
   - **Alert Dialog:** Message text + right-aligned `OK` (`btn-primary btn-sm`, `min-width: 3rem`, auto-focused on open; Enter/Escape dismisses).
@@ -246,7 +248,11 @@ Rendered as two compact outline-primary button groups (`[Section # | Teacher | D
   - `border-radius: 0.3rem`, `box-shadow: 0.1rem 0.1rem 0.3rem #0000004a`, `font-size: 0.8rem`, `padding: 0.1rem 0.4rem`, `height: 100%`, `overflow: hidden`, white text, `0.0625rem solid` darkened border.
   - Spans `((endMinutes - startMinutes) / 30)` grid rows starting at the slot's start row.
   - **Main Grid Bubble Content:**
-    - Top-right `clear` Material Icon (`.course-delete`, `opacity: 0; top: -0.2rem`, animating on bubble hover to `opacity: 0.8; top: 0.2rem`, bold on icon hover; hidden during export/print). Clicking prompts confirmation to remove the course.
+    - Top-right `clear` Material Icon button (`.course-delete`, `float: right; position: relative; width: 1rem; height: 1rem; margin: 0 0 0 0.25rem; display: inline-flex; align-items: center; justify-content: center; line-height: 1;`, with the child `.material-icon` vertically centered at `line-height: 1`) so bubble title text wraps cleanly around it without overlapping.
+      - Hidden at rest (`opacity: 0; top: -0.2rem`).
+      - On bubble hover (outside `.export`/print), transitions (`top` and `opacity`, `0.25s ease-in-out`) to `opacity: 0.8; top: 0.3rem`, placing the button equidistant from the top and right edges of the bubble (`padding-top: 0.1rem` + `top: 0.3rem` = `padding-right: 0.4rem`).
+      - On direct hover over `.course-delete`, provides visible feedback: `opacity: 1` and bold icon weight (`.material-icon { font-weight: bold; }`, overriding `.material-icon`'s default `font-weight: normal`).
+      - Hidden during export/print. Clicking prompts confirmation to remove the course.
     - Bold **Course Title** (`section.title || courseName`).
     - **Code & Section line:**
       - Standard course: `<courseCode> sect. <Number(section.ID)>` (stripping leading zeroes, e.g., `00001` -> `1`).
@@ -337,13 +343,13 @@ Rendered as two compact outline-primary button groups (`[Section # | Teacher | D
 
 ### 1.11 Guided Interactive Tutorial
 
-Triggered from the Intro Modal (`Close and launch tutorial`) or `Menu -> Launch tutorial`. Uses positioned popovers (`title: "Tutorial"`, elevated shadow, viewport-bounded) and tracks `tutorialRunning` + `tutorialStep` (`0`–`5`):
+Triggered from the Intro Modal (`Close and launch tutorial`) or `Menu -> Launch tutorial`. Uses positioned popovers (`title: "Tutorial"`, elevated shadow, viewport-bounded) and tracks `tutorialRunning` + `tutorialStep` (`0`–`5`). When transitioning between already-visible steps, the popover **slides smoothly** from the previous position to the next (via GPU-composited `transform: translate3d(...)` transition, ~`0.35s ease-out`), without sliding on initial appearance or lagging during scroll/resize, and respecting `prefers-reduced-motion: reduce`.
 
 | Step | Target Element | Trigger to Enter Step | Popover Content & Action |
 | :--- | :--- | :--- | :--- |
 | **0** | `#course` search input (also focuses input) | `startTutorial()` | `Start by typing the name of a course or its code. Then select your course from the dropdown menu. Tip: Searching for a complementary course? Type "Complementary".` |
 | **1** | `#course-search-day` button (top placement) | User selects a course from autocomplete while in Step 0 | `Select a search option to filter through the available sections of the course.` |
-| **2** | `#course-options` container | Section cards render while in Step 1 | `Select a section to add the course to your schedule.` |
+| **2** | `#course-options` container (right placement, anchored near top: `16px` below top edge instead of vertically centred so placement stays consistent regardless of section count) | Section cards render while in Step 1 | `Select a section to add the course to your schedule.` |
 | **3** | First `.course-bubble` on main grid | Course added to schedule while in Step 2 *(if added course has no grid bubbles, skip directly to Step 4)* | `You can remove this course by hovering or tapping and clicking on the X in the top right corner.` + `Next` button advancing to Step 4 |
 | **4** | `#schedule-courses-header` (`Course List` h4, top placement) | Clicking `Next` in Step 3 (or auto-skip from bubble-less Step 2 addition) | `Scroll down: Customize the colour of the course bubble here.` + `Next` button advancing to Step 5 |
 | **5** | `#navbar-menu` trigger | Clicking `Next` in Step 4 | `If your browser cookies are enabled, your schedule will be saved on this device. You can clear it from this menu.` + line break + `You can also export or print your schedule.` + `Finish` button ending tutorial (`tutorialRunning = false`) |
@@ -391,7 +397,8 @@ Downstream agents upgrading markup and SCSS to Bootstrap 5 must account for thes
 | Area | Legacy Bootstrap 4 Convention | Required Bootstrap 5 Equivalent / Override |
 | :--- | :--- | :--- |
 | **Sidebar Desktop Positioning** | `.col-lg-3` had `position: relative` by default, anchoring `#course-options-container { position: absolute }` | Explicitly set `position: relative` on `#course-options-sidebar` at `>= 992px` (BS5 grid columns are `position: static`) |
-| **Link Underlines** | `<a>` links had `text-decoration: none` by default, underline on `:hover` | Override Bootstrap 5 root link decoration to `none` with `underline` on `:hover` |
+| **Link Underlines** | `<a>` links and `.btn-link` buttons had `text-decoration: none` by default, underline on `:hover` | Scope Bootstrap 5 link underline override to `a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item)` and `.btn-link` (`none` by default, `underline` on `:hover`, preserving `.text-decoration-none` utility, `.course-title:hover` strikethrough, and non-underlined dropdown items like `Send feedback`) |
+| **Dropdown Alignment** | Popper v1 positioned `.dropdown-menu-right` | Explicitly set `right: 0; left: auto;` on `.dropdown-menu-end` (and `top: 100%;` in `#navbar`) since BS5 only activates `.dropdown-menu-end` when `[data-bs-popper]` is present |
 | **Form Spacing & Rows** | `.form-group` (`margin-bottom: 1rem`) and `.form-row` (`5px` column gutters) | Use `.mb-3` (or preserve a `.form-group` utility class in SCSS) and `.row.g-2` for compact form rows |
 | **Input Groups** | `.input-group-prepend` / `.input-group-append` wrappers | Place `.input-group-text` and buttons as direct children of `.input-group` |
 | **Checkboxes & Switches** | `.custom-control.custom-checkbox` and `.custom-control.custom-switch` | `.form-check` and `.form-check.form-switch` with `.form-check-input` / `.form-check-label` |
@@ -431,7 +438,7 @@ Schedule_Maker/
 │   ├── app.d.ts                      # App.Platform typing (env.DB, CAPTCHA_SECRET, JWT_ENCODING_SECRET)
 │   ├── hooks.server.ts               # Legacy URL redirects (/index.html, /public.html -> /)
 │   ├── styles/
-│   │   ├── app.scss                  # Bootstrap 5 + CSS custom properties + imported partials
+│   │   ├── app.scss                  # CSS custom properties + imported partials (loaded after Bootstrap CSS)
 │   │   ├── _variables.scss           # Bubble palette tokens, Bootstrap 4-matching overrides
 │   │   ├── _navbar.scss
 │   │   ├── _schedule-grid.scss
@@ -482,6 +489,7 @@ Schedule_Maker/
 │   │       │   ├── ColourPickerPopover.svelte
 │   │       │   └── IntensiveCourseList.svelte
 │   │       └── modals/
+│   │           ├── ModalShell.svelte
 │   │           ├── DialogQueueHost.svelte
 │   │           ├── IntroModal.svelte
 │   │           ├── DevAnnouncementModal.svelte
@@ -489,7 +497,7 @@ Schedule_Maker/
 │   │           ├── LoadScheduleModal.svelte
 │   │           └── TutorialOverlay.svelte
 │   └── routes/
-│       ├── +layout.svelte            # Imports global app.scss
+│       ├── +layout.svelte            # Imports precompiled Bootstrap 5 CSS + global app.scss
 │       ├── +page.server.ts           # Supplies manifest metadata (active/previous semester, announcement) + course index
 │       ├── +page.svelte              # Main Schedule Builder page
 │       ├── courses/
@@ -705,7 +713,7 @@ This section should be kept up-to-date with the current implementation status. W
   - `GET /courses` returns all 578 courses from `w2027.json` including `ENR-SCI-XX`.
   - `POST /course/complementary` returns both English (`-BW*-`/`-BX*-`) and French (`-FW*-`/`-FX*-`) complementary courses while excluding `603-BXE-DW`, `345-BXH-DW`, and `345-FXH-DW`.
   - `POST /course/schedule` accurately resolves single section numbers and section number arrays.
-  - Navbar renders identically to legacy across `<800px`, `800px–929px`, and `>=930px` breakpoints.
+  - Navbar renders identically to legacy across `<800px`, `800px–929px`, and `>=930px` breakpoints, with symmetric single-space padding around both `•` separators, vertically centered `Menu` (`24px`) and dropdown (`20px`) icons, a right-aligned inward-opening dropdown that does not overflow the viewport, and no hover underline on `Send feedback` / `.dropdown-item` links.
 
 ---
 
@@ -747,12 +755,12 @@ This section should be kept up-to-date with the current implementation status. W
 
 ---
 
-### Phase 5: Custom Courses, Saved Schedules, Export/Print, Onboarding & Tutorial
+### Phase 5: Custom Courses, Saved Schedules, Export/Print, Onboarding & Tutorial ✅ (Complete)
 - **Scope:**
   - Build `CustomCourseModal.svelte` using `TimeSelect30.svelte` (`Start Time < End Time` enforcement, internal row self-overlap check, active schedule conflict check, unique `CUSTOM-<nextIndex>` key generation, and proper display of user-entered `code`/`ID` on bubbles and `Course List`).
   - Build `LoadScheduleModal.svelte` (batch caching of uncached saved schedule sections via `/course/schedule`, compact preview grid with stub bubbles and dynamic evening extension, disabled `Delete`/`Load` buttons until selection, deep-clone save/load fixing shallow mutation, and post-save "restart and create a new schedule?" confirmation).
   - Implement PNG Export (`html2canvas` at `scale: 2` with awaited `finally` cleanup and optional intensive course exclusion prompt) and Print Schedule (`@media print` rules + `window.print()`).
-  - Build `DevAnnouncementModal.svelte` (driven by `manifest.announcement` + 7-day `dismiss_dev_message` cookie), `IntroModal.svelte` (exact Dawson disclaimers/links + `seenIntro`/`seenColour` flags), legacy 12s colour popover check, and `TutorialOverlay.svelte` (`tutorial.svelte.ts` 6-step guided tour).
+  - Build `DevAnnouncementModal.svelte` (driven by `manifest.announcement` + 7-day `dismiss_dev_message` cookie), `IntroModal.svelte` (exact Dawson disclaimers/links + `seenIntro`/`seenColour` flags), shared `ModalShell.svelte` so all modals animate smoothly on show and hide (fade + slide, respecting `prefers-reduced-motion`), legacy 12s colour popover check, and `TutorialOverlay.svelte` (`tutorial.svelte.ts` 6-step guided tour with smooth sliding transitions between steps and Step 2 anchored `16px` below the top of `#course-options`).
 - **Dependencies:** Phase 4.
 - **Acceptance Criteria:**
   - Adding two or more custom courses in a row creates distinct `CUSTOM-0`, `CUSTOM-1`, … entries without overwriting earlier custom courses, and renders user-provided course codes on bubbles instead of `CUSTOM-0`.
@@ -760,7 +768,8 @@ This section should be kept up-to-date with the current implementation status. W
   - Deleting a saved schedule in `LoadScheduleModal` clears the preview and disables `Delete` and `Load` until another schedule is chosen.
   - Exporting as PNG downloads a crisp `2x` `schedule.png` at `65rem` width without sidebar, course list, or delete icons, and restores the UI cleanly afterward.
   - Enabling `announcement.enabled` in `manifest.json` displays the Developer Announcement modal before the Intro modal and respects the 7-day dismiss cookie.
-  - Completing all 6 tutorial steps from `IntroModal` or `Menu -> Launch tutorial` advances accurately through course search, filter, section card, bubble removal, color customization, and navbar menu.
+  - Completing all 6 tutorial steps from `IntroModal` or `Menu -> Launch tutorial` advances accurately through course search, filter, section card, bubble removal, color customization, and navbar menu, sliding smoothly between positions with Step 2 consistently positioned near the top of `#course-options`.
+  - All modals (`DevAnnouncementModal`, `IntroModal`, `CustomCourseModal`, `LoadScheduleModal`, and queued dialogs) animate smoothly on both open and close, and `.btn-link` buttons only show underlines on hover.
 
 ---
 
