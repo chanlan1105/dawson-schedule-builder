@@ -1,6 +1,8 @@
 <script lang="ts">
     import Icon from "$lib/components/layout/Icon.svelte";
+    import TeacherRatingsRow from "$lib/components/ratings/TeacherRatingsRow.svelte";
     import type { RegularTimeslot } from "$lib/types/timetable";
+    import { wasRatingPopoverJustDismissed } from "$lib/utils/hint-popover";
     import {
         INTENSIVE_SCHEDULE_DESCRIPTION,
         splitNoteLines,
@@ -12,6 +14,7 @@
         item: SectionOptionItem;
         isComplementary: boolean;
         active: boolean;
+        ratingsUpdatedAt?: string;
         onActivate: (item: SectionOptionItem) => void;
         onConfirmAdd: (item: SectionOptionItem) => void;
         onCancel: () => void;
@@ -21,6 +24,7 @@
         item,
         isComplementary,
         active,
+        ratingsUpdatedAt,
         onActivate,
         onConfirmAdd,
         onCancel
@@ -37,12 +41,13 @@
             : (item.section.schedule as RegularTimeslot[]).map((slot) => formatTimeslotLabel(slot))
     );
     let noteLines = $derived(item.section.note ? splitNoteLines(item.section.note) : []);
+    let teacherRatings = $derived(item.section.teacherRatings ?? []);
 
     /**
-     * Activates the card when inactive.
+     * Activates the card when inactive, ignoring synthetic clicks right after dismissing a rating popover.
      */
     function handleCardClick(): void {
-        if (!active) {
+        if (!active && !wasRatingPopoverJustDismissed()) {
             onActivate(item);
         }
     }
@@ -88,7 +93,7 @@
     onclick={handleCardClick}
     onkeydown={handleCardKeydown}
 >
-    <div class="card-body p-2">
+    <div class="card-body p-2" inert={active}>
         {#if showTitleRow}
             <Icon name="article" />
             <p class="course-option-title">{titleText}</p>
@@ -96,6 +101,11 @@
 
         <Icon name="person_outline" />
         <p class="course-option-teacher">Teacher: {item.section.teacher}</p>
+
+        {#if teacherRatings.length > 0}
+            <Icon name="star_outline" class="rmp-row-icon" />
+            <TeacherRatingsRow ratings={teacherRatings} updatedAt={ratingsUpdatedAt} />
+        {/if}
 
         <Icon name="tag" />
         <p class="course-option-section">Section: {sectionText}</p>

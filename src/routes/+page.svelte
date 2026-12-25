@@ -66,6 +66,7 @@
     import type { BubbleColor } from "$lib/types/schedule";
     import { extractWeekdaySlots } from "$lib/utils/conflict";
     import { exportScheduleAsPng, printSchedule } from "$lib/utils/export";
+    import { initHintPopovers } from "$lib/utils/hint-popover";
     import type { AutocompleteSuggestion, SectionOptionItem } from "$lib/utils/search";
     import type { PageData } from "./$types";
 
@@ -146,6 +147,8 @@
     });
 
     onMount(() => {
+        initHintPopovers();
+
         void (async () => {
             await initializeScheduleState(
                 data.activeSemester,
@@ -388,6 +391,7 @@
                             {item}
                             isComplementary={isComplementaryMode}
                             active={activeOptionKey === item.key}
+                            ratingsUpdatedAt={data.ratingsUpdatedAt}
                             onActivate={activateOptionCard}
                             onConfirmAdd={handleConfirmAddOption}
                             onCancel={cancelActiveOptionCard}
@@ -422,12 +426,14 @@
     <div class="row mt-4">
         <CourseList
             courses={regularCourses}
+            ratingsUpdatedAt={data.ratingsUpdatedAt}
             onRemoveCourse={handleRemoveCourse}
             onChangeColor={handleChangeColor}
         />
 
         <IntensiveCourseList
             courses={intensiveCourses}
+            ratingsUpdatedAt={data.ratingsUpdatedAt}
             onRemoveCourse={handleRemoveCourse}
         />
     </div>

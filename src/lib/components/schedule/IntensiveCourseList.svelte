@@ -1,12 +1,14 @@
 <script lang="ts">
+    import TeacherRatingsRow from "$lib/components/ratings/TeacherRatingsRow.svelte";
     import type { IntensiveListEntry } from "$lib/state/schedule.svelte";
 
     interface Props {
         courses: IntensiveListEntry[];
+        ratingsUpdatedAt?: string;
         onRemoveCourse: (courseKey: string) => void;
     }
 
-    let { courses, onRemoveCourse }: Props = $props();
+    let { courses, ratingsUpdatedAt, onRemoveCourse }: Props = $props();
 </script>
 
 <div id="schedule-intensives-list" class="col-lg-9">
@@ -31,6 +33,14 @@
 
                     {#if course.teacher}
                         <div class="course-teacher">{course.teacher}</div>
+                    {/if}
+
+                    {#if course.teacherRatings && course.teacherRatings.length > 0}
+                        <TeacherRatingsRow
+                            ratings={course.teacherRatings}
+                            updatedAt={ratingsUpdatedAt}
+                            compact={true}
+                        />
                     {/if}
                 </div>
 

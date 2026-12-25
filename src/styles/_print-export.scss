@@ -20,7 +20,8 @@ main.export {
         box-shadow: none;
     }
 
-    .course-delete {
+    .course-delete,
+    .rmp-ratings {
         display: none !important;
     }
 }
@@ -36,6 +37,7 @@ main.export {
     #schedule-course-list,
     #schedule-preview,
     .course-delete,
+    .rmp-ratings,
     .popover,
     .modal,
     .modal-backdrop,

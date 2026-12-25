@@ -63,6 +63,16 @@ node devtools/timetable_fetch/fetch_timetable.mjs --html path/to/search.html
 
 This writes `data/semesters/<semesterId>.json` and updates `data/semesters/manifest.json` automatically. Commit and push to deploy the new semester. See [devtools/timetable_fetch/info.md](devtools/timetable_fetch/info.md) for full instructions.
 
+## Updating RateMyProfessors Ratings
+
+Teacher ratings are bundled statically from `data/ratings/rmp.json`. Refresh them whenever you update a semester:
+
+```bash
+node devtools/rmp_fetch/fetch_rmp.mjs
+```
+
+Review the printed fuzzy-match summary, add any manual pins or false-positive blocks to `data/ratings/overrides.json`, and commit the updated JSON. See [devtools/rmp_fetch/info.md](devtools/rmp_fetch/info.md) for full instructions.
+
 ## Feedback Admin Dashboard
 
 Generate an HS256 admin JWT token using your configured `JWT_ENCODING_SECRET`:

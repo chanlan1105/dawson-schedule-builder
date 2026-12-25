@@ -1,0 +1,323 @@
+/* --- RateMyProfessors Ratings Row --------------------------------------------------- */
+
+.rmp-ratings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: #212529;
+
+    &.rmp-compact {
+        margin-top: 0.15rem;
+        margin-bottom: 0;
+        font-size: 0.78rem;
+
+        .rmp-score {
+            font-weight: 400;
+        }
+    }
+}
+
+.rmp-row-icon {
+    color: #495057;
+}
+
+.rmp-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.rmp-teacher-label {
+    color: #495057;
+    font-weight: 500;
+    max-width: 7.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- Combined Summary & Mini-Histogram Toggletip Button ----------------------------- */
+
+.rmp-summary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.12rem 0.3rem;
+    margin: -0.12rem 0 -0.12rem -0.3rem;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    --interest-delay-start: 0.2s;
+    interest-delay-start: var(--interest-delay-start);
+    --interest-delay-end: 0.12s;
+    interest-delay-end: var(--interest-delay-end);
+
+    &:hover,
+    &:focus-visible,
+    &:is(:interest-source, .interest-source) {
+        background-color: rgba(0, 0, 0, 0.06);
+        border-color: rgba(0, 0, 0, 0.12);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #495057;
+        outline-offset: 1px;
+    }
+}
+
+.rmp-ratings:has(.rmp-summary-btn:is(:interest-source, .interest-source)) .rmp-summary-btn {
+    --interest-delay-start: 0s;
+}
+
+.rmp-score-group {
+    white-space: nowrap;
+}
+
+.rmp-score {
+    font-weight: 700;
+    color: #212529;
+}
+
+.rmp-scale,
+.rmp-count {
+    font-weight: 400;
+    color: #212529;
+}
+
+.rmp-empty {
+    color: #6c757d;
+}
+
+.rmp-hist-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.85rem;
+    padding-bottom: 1px;
+    border-bottom: 1px solid #868e96;
+}
+
+.rmp-hist-col {
+    display: flex;
+    align-items: flex-end;
+    width: 4.5px;
+    height: 100%;
+    background-color: #d8dde2;
+    border-radius: 1px 1px 0 0;
+}
+
+.rmp-hist-bar {
+    display: block;
+    width: 100%;
+    background-color: #343a40;
+    border-radius: 1px 1px 0 0;
+}
+
+/* --- Direct RateMyProfessors External Link Button ----------------------------------- */
+
+.rmp-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.15rem;
+    padding: 0.12rem 0.22rem;
+    border-radius: 0.25rem;
+    color: #6c757d;
+    text-decoration: none !important;
+    line-height: 1;
+
+    .material-icon {
+        font-size: 0.9rem !important;
+        padding-right: 0 !important;
+        line-height: 1 !important;
+        vertical-align: middle;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: #212529;
+        background-color: rgba(0, 0, 0, 0.06);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #495057;
+        outline-offset: 1px;
+    }
+}
+
+.rmp-more-btn {
+    align-self: flex-start;
+    padding: 0.05rem 0.2rem;
+    margin-left: -0.2rem;
+    border: none;
+    border-radius: 0.2rem;
+    background: transparent;
+    color: #495057;
+    font-size: 0.74rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        color: #212529;
+        text-decoration: underline;
+    }
+}
+
+/* --- Touch Device Ergonomics -------------------------------------------------------- */
+
+@media (pointer: coarse) {
+    .rmp-summary-btn {
+        min-height: 1.75rem;
+        padding: 0.2rem 0.4rem;
+        margin: -0.1rem 0 -0.1rem -0.35rem;
+    }
+
+    .rmp-link-btn {
+        min-width: 1.75rem;
+        min-height: 1.75rem;
+        margin-left: 0.25rem;
+    }
+}
+
+/* --- Distribution Breakdown Popover ------------------------------------------------- */
+
+@supports not selector(:popover-open) {
+    [popover].rmp-breakdown-popover:not(.\:popover-open) {
+        display: none;
+    }
+}
+
+[popover].rmp-breakdown-popover {
+    width: 14.75rem;
+    max-width: calc(100vw - 1rem);
+    padding: 0.6rem 0.7rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 0.35rem;
+    background-color: #fff;
+    color: #212529;
+    box-shadow: 0.125rem 0.125rem 0.4rem rgba(108, 117, 125, 0.45);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(-4px);
+
+    &:is(:popover-open, .\:popover-open) {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@supports (position-area: block-end) {
+    [popover].rmp-breakdown-popover {
+        inset: auto;
+        margin: 0.3rem 0 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+}
+
+@starting-style {
+    [popover].rmp-breakdown-popover:popover-open {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [popover].rmp-breakdown-popover {
+        transition:
+            opacity,
+            transform,
+            display,
+            overlay;
+        transition-duration: 0.15s;
+        /* Keep separate after transition shorthand so older browsers don't discard the whole rule. */
+        transition-behavior: allow-discrete;
+    }
+}
+
+.rmp-popover-header {
+    margin-bottom: 0.45rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.rmp-popover-title {
+    font-weight: 700;
+    color: #212529;
+}
+
+.rmp-popover-subtitle {
+    font-size: 0.72rem;
+    color: #6c757d;
+}
+
+.rmp-dist-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+}
+
+.rmp-dist-row {
+    display: grid;
+    grid-template-columns: 1.65rem 1fr 2rem;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.rmp-dist-label {
+    color: #495057;
+    font-variant-numeric: tabular-nums;
+}
+
+.rmp-dist-track {
+    display: block;
+    height: 0.42rem;
+    border-radius: 2px;
+    background-color: #e9ecef;
+    overflow: hidden;
+}
+
+.rmp-dist-fill {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background-color: #495057;
+}
+
+.rmp-dist-count {
+    text-align: right;
+    color: #495057;
+    font-variant-numeric: tabular-nums;
+}
+
+.rmp-popover-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    margin-top: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid #e9ecef;
+    font-size: 0.74rem;
+    color: #495057;
+}
+
+.rmp-popover-footer {
+    margin-top: 0.35rem;
+    padding-top: 0.3rem;
+    border-top: 1px solid #e9ecef;
+    font-size: 0.7rem;
+    color: #6c757d;
+}

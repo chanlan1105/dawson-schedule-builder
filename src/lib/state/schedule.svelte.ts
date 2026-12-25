@@ -9,6 +9,7 @@ import type {
     ScheduledEntry,
     StandardScheduledEntry
 } from "$lib/types/schedule";
+import type { TeacherRatingEntry } from "$lib/types/ratings";
 import type { CourseIndex, IntensiveTimeslot, RegularTimeslot, Section } from "$lib/types/timetable";
 import {
     extractWeekdaySlots,
@@ -55,6 +56,7 @@ export interface CourseListEntry {
     title: string;
     codeLabel: string;
     teacher: string;
+    teacherRatings?: TeacherRatingEntry[];
     color: BubbleColor;
     isOnlineOnly: boolean;
 }
@@ -68,6 +70,7 @@ export interface IntensiveListEntry {
     title: string;
     codeLabel: string;
     teacher: string;
+    teacherRatings?: TeacherRatingEntry[];
     schedule: IntensiveTimeslot[];
 }
 
@@ -566,6 +569,7 @@ export function getRegularCourseList(): CourseListEntry[] {
             title: section.title || courseNames[courseKey] || courseKey,
             codeLabel: formatCodeLabel(courseKey, entry),
             teacher: section.teacher,
+            teacherRatings: section.teacherRatings,
             color: entry.c ?? BUBBLE_COLORS[0],
             isOnlineOnly: !hasWeekdaySlot
         });
@@ -598,6 +602,7 @@ export function getIntensiveCourseList(): IntensiveListEntry[] {
             title: section.title || courseNames[courseKey] || courseKey,
             codeLabel: formatCodeLabel(courseKey, entry),
             teacher: section.teacher,
+            teacherRatings: section.teacherRatings,
             schedule: section.schedule as IntensiveTimeslot[]
         });
     }

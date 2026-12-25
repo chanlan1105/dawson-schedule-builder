@@ -1,3 +1,5 @@
+import type { TeacherRatingEntry } from "./ratings";
+
 /* --- Semester Manifest -------------------------------------------------------------- */
 
 /**
@@ -49,6 +51,7 @@ export type Timeslot = RegularTimeslot | IntensiveTimeslot;
 export interface Section {
     ID: string;
     teacher: string;
+    teacherRatings?: TeacherRatingEntry[];
     title?: string;
     note?: string;
     intensive?: boolean;

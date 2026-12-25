@@ -1,5 +1,6 @@
 import manifestData from "../../../data/semesters/manifest.json";
 import { COMPLEMENTARY_COURSE_REGEX } from "$lib/constants/config";
+import { enrichSectionWithRatings } from "$lib/server/ratings";
 import type { CourseIndex, RawCourseMap, Section, SemesterManifest } from "$lib/types/timetable";
 
 /* --- Bundled Semester Datasets ------------------------------------------------------ */
@@ -91,7 +92,7 @@ export function getCourseSections(courseCode: string): Section[] | null {
         return null;
     }
 
-    return timetable[courseCode].sections;
+    return timetable[courseCode].sections.map(enrichSectionWithRatings);
 }
 
 /**
@@ -105,7 +106,7 @@ export function getComplementarySections(): Record<string, Section[]> {
 
     for (const [courseCode, record] of Object.entries(timetable)) {
         if (COMPLEMENTARY_COURSE_REGEX.test(courseCode)) {
-            result[courseCode] = record.sections;
+            result[courseCode] = record.sections.map(enrichSectionWithRatings);
         }
     }
 
@@ -134,12 +135,14 @@ export function getScheduleSections(
 
         if (Array.isArray(requested)) {
             const numericIds = new Set(requested.map((value) => Number(value)));
-            result[courseCode] = record.sections.filter((section) => numericIds.has(Number(section.ID)));
+            result[courseCode] = record.sections
+                .filter((section) => numericIds.has(Number(section.ID)))
+                .map(enrichSectionWithRatings);
         } else {
             const targetId = Number(requested);
             const matchedSection = record.sections.find((section) => Number(section.ID) === targetId);
             if (matchedSection) {
-                result[courseCode] = matchedSection;
+                result[courseCode] = enrichSectionWithRatings(matchedSection);
             }
         }
     }
