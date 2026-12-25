@@ -773,7 +773,7 @@ This section should be kept up-to-date with the current implementation status. W
 
 ---
 
-### Phase 6: Feedback System, Admin Dashboard & Final Verification
+### Phase 6: Feedback System, Admin Dashboard & Final Verification ✅ (Complete)
 - **Scope:**
   - Build `/feedback` (`src/routes/feedback/+page.svelte`) with optional personal details, required category & 1250-char feedback textarea with live counter and `headShake` animation at 0 remaining characters, Google reCAPTCHA v2 widget (`PUBLIC_RECAPTCHA_SITE_KEY`), client validation, and `?received` query-param handling.
   - Implement `POST /feedback/submit` (`src/routes/feedback/submit/+server.ts`) verifying reCAPTCHA against Google's `siteverify` API with `CAPTCHA_SECRET`, validating field constraints, and inserting into `env.DB` (`Feedback` table) with ISO-8601 `created_at`.
@@ -784,4 +784,5 @@ This section should be kept up-to-date with the current implementation status. W
   - Submitting `/feedback` without ticking reCAPTCHA triggers the inline red warning; valid submission verifies reCAPTCHA, writes to D1, hides the form, and displays the green confirmation alert.
   - `GET /feedback/fetch` returns `403` without a valid `authtoken` cookie and `200` JSON with a valid admin token.
   - `/feedback/admin` prompts for a token when unauthenticated, rejects invalid tokens, signs in with a token from `devtools/auth/jwt.mjs`, displays feedback rows (including rows where `created_at` is `NULL`), filters by category/keyword, and signs out cleanly.
+  - **Security: admin JWTs expire after 1 hour.** `devtools/auth/jwt.mjs` sets `exp` to `iat + 1h`; `verifyAdminToken` requires `exp` and `iat` claims and enforces `maxTokenAge: "1h"` (tokens without expiry or older than 1 hour are rejected with `403` / "Invalid admin token"); the `authtoken` cookie `maxAge` is 3600 seconds.
   - Full production build (`npm run build`) and local Cloudflare Pages preview (`npx wrangler pages dev .svelte-kit/cloudflare`) run end-to-end with zero console errors or broken links.

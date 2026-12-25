@@ -14,6 +14,7 @@ const token = await new SignJWT({ admin: true })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuer("lucas")
     .setIssuedAt()
+    .setExpirationTime("1h")
     .sign(key);
 
 console.log(token);
