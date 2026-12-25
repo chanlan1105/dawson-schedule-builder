@@ -340,7 +340,7 @@
                     {/if}
 
                     {#if formattedUpdatedDate}
-                        <div class="rmp-popover-footer">Data from {formattedUpdatedDate}</div>
+                        <div class="rmp-popover-footer">Data from RateMyProfessors as of {formattedUpdatedDate}</div>
                     {/if}
                 </div>
 

@@ -93,6 +93,16 @@
     transition: background-color 0.25s ease-in-out;
     cursor: pointer;
 
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: transparent;
+        pointer-events: none;
+        transition: background-color 0.25s ease-in-out;
+    }
+
     p {
         margin-bottom: 0.3rem;
         font-size: 0.9rem;
@@ -130,24 +140,26 @@
 }
 
 #course-options .card.active {
-    background-color: rgb(62, 62, 62);
     cursor: default;
     display: grid;
     grid-template-areas: "stack";
 
+    &::after {
+        background-color: rgba(30, 30, 30, 0.85);
+    }
+
     > .card-body {
         grid-area: stack;
-        opacity: 0.15;
     }
 }
 
 #course-options .course-confirm-btns {
     grid-area: stack;
-    align-self: center;
-    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     position: relative;
     z-index: 1;
-    width: 100%;
     padding: 0.6rem;
     font-size: 0.8rem;
     color: #fff;
